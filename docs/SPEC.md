@@ -1090,7 +1090,8 @@ Plain Node ESM, no dependencies, output via `process.stdout.write`. Arguments:
 **AI_LOG.md** (English): tools used; how the work was organized (plan → step-by-step with
 Claude Code → manual tests per step); 3–5 key prompts verbatim, each with what it produced; a
 "Where the AI was wrong" table (what / how it was caught / fix); what was verified by hand.
-Keep entries true: the user must be able to talk about each one.
+Keep entries true: the user must be able to talk about each one. The user writes this file;
+Claude never edits it and only flags candidates (CLAUDE.md rule 7).
 
 ---
 

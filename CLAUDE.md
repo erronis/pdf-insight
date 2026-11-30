@@ -14,7 +14,7 @@ switch to the Anthropic API.
 | `docs/PLAN.md` | The human step plan: what / done when / manual tests, plus the **status table** | At the start of every session |
 | `docs/SPEC.md` | Full technical spec: decisions, schema, API contract, prompts, algorithms | Before coding each step (each step points to its sections) |
 | `private/brief/Brief_Vibe_Coder_PDF_Insight.pdf` | The original brief (Polish, local only, not in git) | When a requirement is unclear |
-| `AI_LOG.md` | Required deliverable: AI usage log | Append to it as described below |
+| `AI_LOG.md` | Required deliverable: AI usage log, written by the user | Never edit it; flag candidates as in rule 7 |
 
 If PLAN.md or SPEC.md contradicts the brief, the brief wins. Point out the conflict to the user.
 
@@ -46,11 +46,16 @@ If PLAN.md or SPEC.md contradicts the brief, the brief wins. Point out the confl
    - no dependency outside the list in SPEC §4.3 without asking;
    - comments explain *why*, only where it isn't obvious;
    - after each step, offer a short walkthrough of the new code.
-7. **AI_LOG.md:** "Where the AI was wrong" shows the *user's* judgement. Append a short draft
-   entry (what, how it was caught, the fix) only when the user corrects you or catches a problem
-   (e.g. in manual tests), or when a bug from an earlier step turns up later. Mistakes you catch
-   and fix yourself within the same step (lint, tests, typecheck) do not get an entry. The user
-   edits and curates it. Never invent entries.
+7. **AI_LOG.md is written by the user only. Never edit it.** When something is worth logging
+   (the user corrects you or catches a problem, e.g. in manual tests; a bug from an earlier step
+   turns up later; a notable prompt or decision), tell the user **loudly**, so it can't get lost
+   in a long report:
+   - put it at the very top of the reply, under a heading `## 📝 AI_LOG candidate`;
+   - one or two lines each: what happened, how it was caught, the fix (facts only, no draft prose);
+   - then ask with a pick-list question (e.g. AskUserQuestion: "Add to AI_LOG" / "Skip"), so the
+     user has to answer it.
+   Mistakes you catch and fix yourself within the same step (lint, tests, typecheck) are not
+   candidates. Never invent candidates.
 8. When a requirement or behaviour is ambiguous, ask. Don't guess.
 
 ## Hard rules (from the brief; some are disqualifiers)
