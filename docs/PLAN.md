@@ -15,7 +15,7 @@ Short, human version. Each step has **What**, **Done when** and **Test it yourse
 | 1 | Scaffold + deploy an empty page | 1.5 h | F-07, CI/CD | [x] |
 | 2 | Result schema + unit tests | 1 h | F-04, tests | [x] |
 | 3 | Backend: AI gateway (Worker) | 3 h | F-03, F-04, security | [x] |
-| 4 | Upload + text extraction (no AI) | 2 h | F-01, F-02, F-06 | [ ] |
+| 4 | Upload + text extraction (no AI) | 2 h | F-01, F-02, F-06 | [x] |
 | 5 | Full flow: analysis, results, export, states | 3 h | F-03…F-07 | [ ] |
 | 5b | Switch the demo to Gemini | 0.5 h | F-03, free tier | [ ] |
 | 6 | Long documents | 1.5 h | F-08 | [ ] |
