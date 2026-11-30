@@ -13,8 +13,8 @@ Short, human version. Each step has **What**, **Done when** and **Test it yourse
 |---|---|---|---|---|
 | 0 | Accounts, keys, test files (Gemini model IDs → 5b) | 0.75 h | — | [x] |
 | 1 | Scaffold + deploy an empty page | 1.5 h | F-07, CI/CD | [x] |
-| 2 | Result schema + unit tests | 1 h | F-04, tests | [ ] |
-| 3 | Backend: AI gateway (Worker) | 3 h | F-03, F-04, security | [ ] |
+| 2 | Result schema + unit tests | 1 h | F-04, tests | [x] |
+| 3 | Backend: AI gateway (Worker) | 3 h | F-03, F-04, security | [x] |
 | 4 | Upload + text extraction (no AI) | 2 h | F-01, F-02, F-06 | [ ] |
 | 5 | Full flow: analysis, results, export, states | 3 h | F-03…F-07 | [ ] |
 | 5b | Switch the demo to Gemini | 0.5 h | F-03, free tier | [ ] |

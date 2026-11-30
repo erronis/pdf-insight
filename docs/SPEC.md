@@ -494,7 +494,7 @@ limiter without spending AI quota.
   "vars": {
     "LLM_PROVIDER": "gemini",
     "GEMINI_MODELS": "<free-model-1>,<free-model-2>",
-    "ANTHROPIC_MODEL": "claude-opus-5-5",
+    "ANTHROPIC_MODEL": "claude-haiku-5-5",
     "ALLOWED_ORIGINS": "https://<user>.github.io",
     "DAILY_REQUEST_CAP": "300",
     "MAX_TEXT_CHARS": "160000"
@@ -517,7 +517,7 @@ Secrets (never in this file): `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, set with
 | `LLM_PROVIDER` | wrangler `vars` / `.dev.vars` | no | `gemini` | `gemini` \| `anthropic` |
 | `GEMINI_MODELS` | vars | no | `<id-1>,<id-2>` | ordered fallback list of free models (Step 0) |
 | `GEMINI_API_KEY` | secret / `.dev.vars` | **yes** | — | Google AI Studio key |
-| `ANTHROPIC_MODEL` | vars | no | `claude-opus-5-5` | default. Cheaper for tests (user's choice): `claude-sonnet-5-5`, `claude-haiku-5-5` |
+| `ANTHROPIC_MODEL` | vars | no | `claude-haiku-5-5` | user's choice (Step 3): the cheapest model, also to surface parsing/injection problems early. Stronger options: `claude-sonnet-5-5`, `claude-opus-5-5` |
 | `ANTHROPIC_API_KEY` | secret / `.dev.vars` | **yes** | — | only if `LLM_PROVIDER=anthropic` |
 | `ALLOWED_ORIGINS` | vars / `.dev.vars` | no | `https://<user>.github.io` | CORS allowlist |
 | `DAILY_REQUEST_CAP` | vars | no | `300` | global daily cap |
@@ -608,7 +608,8 @@ throws a clear config error if the needed key or model list is missing.
 **Sanitization** (`sanitizeDocumentText`, unit-tested):
 - remove `\u0000`;
 - neutralize delimiter look-alikes: replace `<` with `‹` in any match of
-  `/<\/?\s*(document|fragments)\b/gi`, so document text can't close our tags;
+  `/<\s*\/?\s*(document|fragments)\b/gi` (spaces allowed on both sides of `/`, e.g.
+  `< /document>`), so document text can't close our tags;
 - file name: drop control characters and `<>`, cut to 200 chars.
 
 **User message (full / chunk):**
