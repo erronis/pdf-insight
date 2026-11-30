@@ -19,7 +19,8 @@ coverage/
 # Logs
 *.log
 
-# Editors and OS
+# Editors, local tool settings and OS
+.claude/
 .vscode/*
 !.vscode/extensions.json
 .idea

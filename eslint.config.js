@@ -9,7 +9,8 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['dist', '.wrangler', 'private', 'worker/worker-configuration.d.ts']),
+  // `**/.wrangler`: wrangler dev writes its build cache to worker/.wrangler/.
+  globalIgnores(['dist', '**/.wrangler', 'private', 'worker/worker-configuration.d.ts']),
 
   // Plain JS/MJS files (configs, scripts/) run in Node.
   {
@@ -34,6 +35,9 @@ export default defineConfig([
     },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+      // Scrollable text boxes (<pre role="region" aria-label=…>) must be focusable for keyboard
+      // scrolling; allow tabIndex on labelled regions.
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { tags: [], roles: ['tabpanel', 'region'] }],
       'no-console': 'error',
       'no-restricted-syntax': [
         'error',
