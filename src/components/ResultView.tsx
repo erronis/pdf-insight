@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { downloadInsight } from '../lib/download';
-import { formatSeconds } from '../lib/format';
+import { formatDateTime, formatSeconds } from '../lib/format';
 import type { Insight } from '../lib/schema';
 import { DocumentCard } from './DocumentCard';
 import { JsonPreview } from './JsonPreview';
@@ -16,10 +16,12 @@ import styles from './ResultView.module.css';
 
 interface ResultViewProps {
   insight: Insight;
+  /** "history": opened from "Ostatnie analizy", not analyzed just now. */
+  source: 'analysis' | 'history';
   onReset: () => void;
 }
 
-export function ResultView({ insight, onReset }: ResultViewProps) {
+export function ResultView({ insight, source, onReset }: ResultViewProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const { meta } = insight;
 
@@ -33,6 +35,11 @@ export function ResultView({ insight, onReset }: ResultViewProps) {
       <h2 id="result-heading" ref={headingRef} tabIndex={-1} className={styles.heading}>
         Wynik analizy
       </h2>
+      {source === 'history' && (
+        <p className={styles.meta}>
+          Otwarto z historii — analiza z {formatDateTime(meta.analyzedAt)}.
+        </p>
+      )}
 
       <DocumentCard document={insight.document} />
 

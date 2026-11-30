@@ -3,10 +3,12 @@ import styles from './App.module.css';
 import { getHealth } from './api/client';
 import { Dropzone } from './components/Dropzone';
 import { ErrorView } from './components/ErrorView';
+import { HistoryList } from './components/HistoryList';
 import { PrivacyNotice } from './components/PrivacyNotice';
 import { ProgressView } from './components/ProgressView';
 import { ResultView } from './components/ResultView';
 import { useAnalysis } from './lib/useAnalysis';
+import { useHistory } from './lib/useHistory';
 
 const REPO_URL = 'https://github.com/erronis/pdf-insight';
 
@@ -40,7 +42,10 @@ function useProvider(): keyof typeof PROVIDER_LABELS | null {
 }
 
 export function App() {
-  const { state, analyze, retry, cancel, reset } = useAnalysis();
+  const history = useHistory();
+  const { state, analyze, retry, cancel, reset, openFromHistory } = useAnalysis({
+    onAnalyzed: history.add,
+  });
   const provider = useProvider();
   usePreventFileDropOutsideZone();
 
@@ -58,6 +63,12 @@ export function App() {
             <PrivacyNotice
               {...(provider !== null && { providerLabel: PROVIDER_LABELS[provider] })}
               isGemini={provider === 'gemini'}
+            />
+            <HistoryList
+              entries={history.entries}
+              onOpen={openFromHistory}
+              onRemove={history.remove}
+              onClear={history.clear}
             />
           </>
         )}
@@ -79,7 +90,9 @@ export function App() {
             onReset={reset}
           />
         )}
-        {state.status === 'success' && <ResultView insight={state.insight} onReset={reset} />}
+        {state.status === 'success' && (
+          <ResultView insight={state.insight} source={state.source} onReset={reset} />
+        )}
       </main>
 
       <footer className={styles.footer}>

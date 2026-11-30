@@ -49,6 +49,13 @@ export function languageName(code: string): string {
   }
 }
 
+const plDateTime = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium', timeStyle: 'short' });
+
+/** "2026-12-01T10:00:00.000Z" → "1 gru 2026, 11:00" in the user's own time zone. */
+export function formatDateTime(isoDateTime: string): string {
+  return plDateTime.format(new Date(isoDateTime));
+}
+
 /** 8400 → "8,4" (seconds, one decimal, Polish comma). */
 export function formatSeconds(ms: number): string {
   return (ms / 1000).toLocaleString('pl-PL', { maximumFractionDigits: 1 });

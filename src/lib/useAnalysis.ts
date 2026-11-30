@@ -55,12 +55,22 @@ export function reducer(state: State, action: Action): State {
   }
 }
 
-export function useAnalysis() {
+export interface AnalysisOptions {
+  /** Called once per finished analysis (not when opening from history), e.g. to save it. */
+  onAnalyzed?: (insight: Insight) => void;
+}
+
+export function useAnalysis({ onAnalyzed }: AnalysisOptions = {}) {
   const [state, dispatch] = useReducer(reducer, initialState);
   // The last valid file, so "Spróbuj ponownie" works without picking it again.
   const lastFileRef = useRef<File | null>(null);
   // The running job; a new job or cancel() aborts it.
   const abortRef = useRef<AbortController | null>(null);
+  // Always the latest callback, without restarting `run` when the parent re-renders.
+  const onAnalyzedRef = useRef(onAnalyzed);
+  useEffect(() => {
+    onAnalyzedRef.current = onAnalyzed;
+  }, [onAnalyzed]);
 
   const run = useCallback(async (file: File) => {
     abortRef.current?.abort();
@@ -76,6 +86,7 @@ export function useAnalysis() {
       });
       if (controller.signal.aborted) return;
       dispatch({ type: 'SUCCESS', insight, source: 'analysis' });
+      onAnalyzedRef.current?.(insight);
     } catch (error) {
       // Cancelled or replaced by a newer job: that job owns the screen now.
       if (controller.signal.aborted) return;
@@ -111,8 +122,14 @@ export function useAnalysis() {
   /** "Analizuj kolejny plik" / "Wybierz inny plik". */
   const reset = cancel;
 
+  /** Shows a saved result. No API call: the result is already validated. */
+  const openFromHistory = useCallback((insight: Insight) => {
+    abortRef.current?.abort();
+    dispatch({ type: 'SUCCESS', insight, source: 'history' });
+  }, []);
+
   // Leaving the page (unmount) stops any running job.
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  return { state, analyze, retry, cancel, reset };
+  return { state, analyze, retry, cancel, reset, openFromHistory };
 }
