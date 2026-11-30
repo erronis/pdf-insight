@@ -3,6 +3,10 @@
 // so z.toJSONSchema() works and input and output types stay the same (SPEC §5.2).
 import { z } from 'zod';
 
+// Zod normally probes `new Function` to build faster validators. Our Content-Security-Policy (and
+// the Worker runtime) forbid eval, so the probe would only log a CSP violation. Skip it.
+z.config({ jitless: true });
+
 export const DOCUMENT_TYPES = ['faktura', 'umowa', 'oferta', 'raport', 'inne'] as const;
 export const PROVIDERS = ['gemini', 'anthropic'] as const;
 

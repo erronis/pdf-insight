@@ -44,7 +44,12 @@ export async function extractPdfText(file: File, options: ExtractOptions): Promi
   // /pdf-insight/ base path on GitHub Pages (the "pdf.js worker path" trap from the brief).
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
-  const loadingTask = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+  const loadingTask = pdfjs.getDocument({
+    data: new Uint8Array(await file.arrayBuffer()),
+    // WebAssembly only speeds up image decoding, which text extraction never uses. Turning it off
+    // lets the Content-Security-Policy stay strict (no 'wasm-unsafe-eval').
+    useWasm: false,
+  });
   try {
     let pdf;
     try {
