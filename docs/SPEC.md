@@ -515,12 +515,13 @@ Secrets (never in this file): `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, set with
 |---|---|---|---|---|
 | `VITE_API_URL` | `.env.local` (dev), GitHub repo **variable** (CI) | no, it's public | `http://localhost:8787` | Worker base URL baked into the frontend |
 | `LLM_PROVIDER` | wrangler `vars` / `.dev.vars` | no | `gemini` | `gemini` \| `anthropic` |
-| `GEMINI_MODELS` | vars | no | `<id-1>,<id-2>` | ordered fallback list of free models (Step 0) |
+| `GEMINI_MODELS` | vars | no | `gemini-3.5-flash-lite` | ordered fallback list of free models (chosen in Step 5b: 15 RPM, 250k TPM, 500 RPD on the free tier, 2026-11-30) |
+| `GEMINI_THINKING_LEVEL` | vars | no | `low` | lowest thinking for Gemini 3+; empty = don't send `thinkingConfig` |
 | `GEMINI_API_KEY` | secret / `.dev.vars` | **yes** | — | Google AI Studio key |
 | `ANTHROPIC_MODEL` | vars | no | `claude-haiku-5-5` | user's choice (Step 3): the cheapest model, also to surface parsing/injection problems early. Stronger options: `claude-sonnet-5-5`, `claude-opus-5-5` |
 | `ANTHROPIC_API_KEY` | secret / `.dev.vars` | **yes** | — | only if `LLM_PROVIDER=anthropic` |
 | `ALLOWED_ORIGINS` | vars / `.dev.vars` | no | `https://<user>.github.io` | CORS allowlist |
-| `DAILY_REQUEST_CAP` | vars | no | `300` | global daily cap |
+| `DAILY_REQUEST_CAP` | vars | no | `200` | global daily cap (KV `USAGE`). Each request can make 2 model calls, so 200 stays below the model's 500 RPD |
 | `MAX_TEXT_CHARS` | vars | no | `160000` | per-request text limit |
 
 Anthropic list prices for reference (per 1M input/output tokens, late 2026): Opus 5.5 $4/$20,

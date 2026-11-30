@@ -138,6 +138,6 @@ private/          gitignored as a whole: brief/, test-pdfs/ (+ generator), the u
 
 `LLM_PROVIDER` (`gemini` | `anthropic`) is a Worker variable. Prompts are shared by both
 adapters, so prompt tuning on one carries over. If the Gemini free tier returns 429 during
-development, the user may set `LLM_PROVIDER=anthropic` in `.dev.vars` (paid key). Steps 3–5 run on
-`anthropic` by the user's choice; PLAN Step 5b switches to `gemini`. The public demo runs on
-`gemini` unless the user decides otherwise. The client can never choose the provider.
+development, the user may set `LLM_PROVIDER=anthropic` in `.dev.vars` (paid key). Steps 3–5 ran on
+`anthropic`; since Step 5b the public demo runs on `gemini` (`gemini-3.5-flash-lite`) unless the
+user decides otherwise. The client can never choose the provider.

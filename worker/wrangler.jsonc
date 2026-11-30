@@ -1,5 +1,5 @@
 // Cloudflare Worker config (SPEC §6.6). Secrets never go here: set them with
-//   npx wrangler secret put ANTHROPIC_API_KEY --config worker/wrangler.jsonc
+//   npx wrangler secret put GEMINI_API_KEY --config worker/wrangler.jsonc
 // and, for local runs, in worker/.dev.vars (gitignored; see .dev.vars.example).
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
@@ -8,18 +8,22 @@
   "compatibility_date": "2026-11-27",
   "observability": { "enabled": true },
   "vars": {
-    // Steps 3–5 run on Claude; PLAN Step 5b switches the public demo to "gemini".
-    "LLM_PROVIDER": "anthropic",
-    // Cheapest current model, by the user's choice: a weaker model surfaces parsing and
-    // injection problems early.
-    "ANTHROPIC_MODEL": "claude-haiku-5-5",
-    // Filled in at Step 5b with the free models chosen in AI Studio (ordered fallback list).
-    "GEMINI_MODELS": "",
+    // The public demo runs on the free Gemini tier (Step 5b). "anthropic" is the paid fallback.
+    "LLM_PROVIDER": "gemini",
+    // Free tier (checked in AI Studio, 2026-11-30): 15 RPM, 250k TPM, 500 requests per day.
+    // Ordered fallback list: add a second free model here to survive one model's quota.
+    "GEMINI_MODELS": "gemini-3.5-flash-lite",
     "GEMINI_THINKING_LEVEL": "low",
+    // Cheapest current Claude model, by the user's choice (used only if LLM_PROVIDER=anthropic).
+    "ANTHROPIC_MODEL": "claude-haiku-5-5",
     "ALLOWED_ORIGINS": "https://erronis.github.io",
-    "DAILY_REQUEST_CAP": "300",
+    // Counts Worker requests. Each can make 2 model calls (the retry), so 200 stays below the
+    // model's 500 per day, with room for local testing on the same key.
+    "DAILY_REQUEST_CAP": "200",
     "MAX_TEXT_CHARS": "160000",
   },
+  // Global daily counter for DAILY_REQUEST_CAP (KV namespace ids are not secret).
+  "kv_namespaces": [{ "binding": "USAGE", "id": "78bc93734f144467a122373c7814d352" }],
   // Per-IP limit: 10 requests per 60 s, checked before the body is read.
   "ratelimits": [
     { "name": "IP_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
