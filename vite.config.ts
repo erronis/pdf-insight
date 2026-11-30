@@ -9,7 +9,5 @@ export default defineConfig({
   build: { target: 'es2022' },
   test: {
     include: ['src/**/*.test.ts', 'worker/**/*.test.ts'],
-    // Step 1 has no tests yet; Step 2 adds the first ones.
-    passWithNoTests: true,
   },
 });
