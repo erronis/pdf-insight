@@ -56,7 +56,7 @@ Claude Code started it automatically, but then I changed it to my manual updates
 
 - Every new feature that was implemented tested manually - described in PLAN.md in **Done when**  and **Test it yourself**under every step.
 - Guardrails: I ran `npm run check` (strict types, ESLint, tests) before every commit. Caught several mistakes before they reached the repo (e.g. invisible no-break spaces in a regex).
-- When testing found out that Gemini model `Gemini 3.5 Flash Lite` sometimes makes mistakein in reading PDF data. Further investigation showed it is only occasional misread of date format `DD.MM.YYYY` with `MM.DD.YYYY`, added fix to prompt to minimalise this event. Didnt occured after this.
+- When testing found out that Gemini model `Gemini 3.5 Flash Lite` sometimes makes mistakes in reading PDF data. Further investigation showed it is only occasional misread of date format `DD.MM.YYYY` as `MM.DD.YYYY`, added fix to prompt to minimalise this event. It didn't occur again.
 - Final tests on Gemini - multiple times on very similar document (testing my ideas of various injection inside document). Once Gemini returned badly encoded characters in one of entires:
 
   ```
