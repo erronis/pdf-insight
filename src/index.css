@@ -1,14 +1,25 @@
 /* Global styles and design tokens. Component styles live in *.module.css files. */
 :root {
+  color-scheme: light dark;
+
   --color-bg: #ffffff;
+  --color-surface: #f4f6fa;
+  --color-border: #c9cfdb;
   --color-text: #1a1a1a;
-  --color-text-muted: #4b5563; /* 7.6:1 on white, passes AA */
-  --color-accent: #1d4ed8;
+  --color-text-muted: #4b5563; /* 7.6:1 on white */
+  --color-accent: #1d4ed8; /* 6.7:1 on white */
+  --color-accent-text: #ffffff;
+  --color-accent-soft: #e0e8fd;
+  --color-error: #b91c1c; /* 6.5:1 on white */
+  --color-error-soft: #fdecec;
   --color-focus: #1d4ed8;
 
+  --space-1: 0.25rem;
   --space-2: 0.5rem;
+  --space-3: 0.75rem;
   --space-4: 1rem;
   --space-6: 2rem;
+  --radius: 0.5rem;
 
   font-family:
     system-ui,
@@ -21,6 +32,22 @@
   background-color: var(--color-bg);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #111318;
+    --color-surface: #1c1f27;
+    --color-border: #3a4150;
+    --color-text: #eceef3;
+    --color-text-muted: #aab1bf; /* 8.4:1 on the dark background */
+    --color-accent: #8fb0ff; /* 8.6:1 on the dark background */
+    --color-accent-text: #0b1020;
+    --color-accent-soft: #1f2a46;
+    --color-error: #ff9b9b;
+    --color-error-soft: #3a1d1f;
+    --color-focus: #8fb0ff;
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -30,10 +57,42 @@
 body {
   margin: 0;
   min-width: 360px;
+  overflow-wrap: anywhere;
 }
 
 /* Visible keyboard focus everywhere (accessibility requirement). */
 :focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+/* Shared button styles: at least 44 px tall (touch targets). */
+.button {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.button-secondary {
+  background: transparent;
+  color: var(--color-accent);
+}
+
+/* Hidden visually but still read by screen readers and reachable by keyboard. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

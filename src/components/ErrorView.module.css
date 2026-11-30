@@ -1,0 +1,22 @@
+.error {
+  padding: var(--space-4);
+  border: 2px solid var(--color-error);
+  border-radius: var(--radius);
+  background: var(--color-error-soft);
+}
+
+.heading {
+  margin: 0 0 var(--space-2);
+  font-size: 1.25rem;
+  color: var(--color-error);
+}
+
+.message {
+  margin: 0 0 var(--space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
