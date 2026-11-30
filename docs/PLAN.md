@@ -37,11 +37,14 @@ Short, human version. Each step has **What**, **Done when** and **Test it yourse
 - *(Moved to Step 5b: development runs on Claude first.)* In AI Studio, open the rate-limits page and pick 1–2 **free** models that support JSON-schema
   output (prefer the newest Flash-Lite as #1 for its higher daily limit, Flash as #2). Write
   down their exact IDs and their RPM/RPD limits.
-- Make the test PDFs (table below) and put them in `private/test-pdfs/` (gitignored, never
-  committed). `private/test-pdfs/generator/` makes T1–T3, T7–T10.
+- Make the test PDFs (table below) and put them in `private/test-pdfs/` (gitignored).
+  `private/test-pdfs/generator/` makes T1–T3, T7–T10. The publishable ones (T1–T3, T6, T7, T9,
+  T10: made-up content) are also copied to [`test-files/`](../test-files/README.md) with expected
+  results.
 
 | File | Content | How to make it |
 |---|---|---|
+| T0 `T0-their-example.pdf` | A sample document from the brief (12 pages, text layer); the file reviewers are most likely to try | Kept local only, in `private/` |
 | T1 `T1-pl-faktura.pdf` | Polish invoice: seller/buyer, NIP, amounts in PLN, due date | Word/Docs → Save as PDF |
 | T2 `T2-en-contract.pdf` | English contract, 2–4 pages, parties, dates, fee | Word/Docs → PDF |
 | T3 `T3-pl-oferta.pdf` | Polish offer with prices in EUR | Word/Docs → PDF |
@@ -182,7 +185,7 @@ Details: SPEC §8.2, §8.6–8.8.
   sees the summary and data in < 30 s, and downloads valid JSON.
 
 **Test it yourself**
-1. T1, T2, T3 on the public URL, with a stopwatch: each < 30 s. Summary is 3–5 sentences in the
+1. T0, T1, T2, T3 on the public URL, with a stopwatch: each < 30 s. Summary is 3–5 sentences in the
    document's language. Type is right (faktura/umowa/oferta). Amounts and currencies are right.
 2. Compare 5 facts from the T1 result against the PDF. Nothing is invented.
 3. T10 → no invented amounts or dates (empty lists, `null`).
@@ -329,7 +332,7 @@ Details: SPEC §12.
 - The `v1.0.0` tag points to the commit whose Actions run deployed the demo you tested.
 
 **Test it yourself**
-1. Phone, mobile data (not your Wi-Fi): upload T1 → result → download JSON.
+1. Phone, mobile data (not your Wi-Fi): upload T0 and T1 → result → download JSON.
 2. The repo is **public** (open it while logged out).
 3. Actions is green on the last commit.
 4. Open the release page while logged out: it shows `v1.0.0`, the notes and the source zip.
