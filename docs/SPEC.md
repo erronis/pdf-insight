@@ -916,6 +916,12 @@ chunk fails after its own retry, the whole analysis fails with that error (simpl
 
 ### 8.12 Accessibility and UX checklist (Step 9)
 
+Audited in Step 9 on the production build at 360 px and desktop, light and dark: all items below
+hold. Text contrast ≥ 6.2:1 in both themes (computed for every pair); the drop zone border uses
+`--color-border-strong` (≥ 3.5:1, WCAG 1.4.11); decorative card borders stay soft. No horizontal
+scroll at 360 px; every button ≥ 44 px; every control has a name; heading order h1 → h2 → h3.
+Lighthouse and a real screen reader are the user's manual checks (PLAN Step 9).
+
 - `<html lang="pl">`, a meaningful `<title>`, meta description, favicon.
 - Landmarks: `header`, `main`, `footer`. One `h1`, logical heading levels.
 - Dropzone is a real `<input type="file">` with a visible label, operable with Tab + Enter/Space;
@@ -932,31 +938,40 @@ chunk fails after its own retry, the whole analysis fails with that error (simpl
 
 ## 9. Security checklist (Step 9 sign-off; build it in from Step 3)
 
-- [ ] No API key in `src/`, in `dist/`, or anywhere in git history (`git log -p` grep for
-      `AIza|sk-ant-`). GitHub push protection on.
-- [ ] `.env*` (except `.env.example`) and `.dev.vars` are gitignored. The example files contain
-      placeholders only.
-- [ ] Keys only as Worker secrets. Gemini key sent in a header, never in a URL.
-- [ ] CORS: exact-match allowlist, prod = demo origin only. Preflight handled. CORS headers on
-      error responses too.
-- [ ] Limits: per-IP rate limit, daily cap, body size, text length (Worker); 10 MB (client).
-- [ ] Not an open proxy: prompts are fixed server-side, request schemas are `.strict()`, and the
-      client can't choose the provider, model or prompt.
-- [ ] Prompt injection: delimiters + sanitization + explicit system rule + structured output +
-      schema validation + text-only rendering. T9 test passes.
-- [ ] No `dangerouslySetInnerHTML` / `innerHTML` (ESLint rule + grep).
-- [ ] The privacy notice is visible before upload. The Worker never logs document content and
-      stores nothing (the Step 8 temporary Gemini file is deleted).
-- [ ] Worker responses: `Content-Type: application/json; charset=utf-8`, `Cache-Control:
-      no-store`, `X-Content-Type-Options: nosniff`.
-- [ ] CSP `<meta>` in `index.html`: `default-src 'self'; connect-src 'self' <API origin>;
-      worker-src 'self' blob:; img-src 'self' data:; style-src 'self'; object-src 'none';
-      base-uri 'self'` (API origin injected at build time, e.g. Vite's `%VITE_API_URL%` HTML
-      env replacement **[verify]**). Test on the deployed site; relax only what's proven
-      necessary and note why.
-- [ ] `npm audit --omit=dev`: no high/critical.
-- [ ] GitHub Actions use minimal `permissions`.
-- [ ] If the demo ever runs on Anthropic: a Console spend limit is set.
+Audited in Step 9 (2026-11-30).
+
+- [x] No API key in `src/`, in `dist/`, or anywhere in git history (`git log -p --all` grep for
+      `AIza|sk-ant-`: 0 hits; `dist/assets`: none). GitHub push protection on (Step 1).
+- [x] `.env*` (except `.env.example`) and `.dev.vars` are gitignored. Only `.env.example` and
+      `worker/.dev.vars.example` are tracked, with placeholders only.
+- [x] Keys only as Worker secrets. Gemini key sent in a header, never in a URL (unit-tested).
+- [x] CORS: exact-match allowlist, prod = demo origin only. Preflight handled. CORS headers on
+      error responses too (unit-tested in `worker/src/index.test.ts`).
+- [x] Limits: per-IP rate limit (10/60 s), daily cap (200, KV), body size (1 MB), text length
+      (160k chars) in the Worker; 10 MB in the client.
+- [x] Not an open proxy: prompts are fixed server-side, request schemas are `.strict()`, and the
+      client can't choose the provider, model or prompt (unit-tested).
+- [x] Prompt injection: delimiters + sanitization + explicit system rule + structured output +
+      schema validation + text-only rendering. T9 passes on Claude Haiku and Gemini.
+- [x] No `dangerouslySetInnerHTML` / `innerHTML` (ESLint rule + grep: none).
+- [x] The privacy notice (with the orange warning) is visible before upload. The Worker logs
+      only metadata (attempt counts, status codes, provider error messages) and stores nothing
+      but a daily counter. (Step 8 was skipped, so there is no temporary Gemini file.)
+- [x] Worker responses: `Content-Type: application/json; charset=utf-8`, `Cache-Control:
+      no-store`, `X-Content-Type-Options: nosniff` (unit-tested).
+- [x] CSP `<meta>`, added to the **production** `index.html` by a small Vite plugin in
+      `vite.config.ts` (the dev server needs inline scripts for hot reload):
+      `default-src 'self'; connect-src 'self' <API origin>; worker-src 'self' blob:; img-src
+      'self' data:; style-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`.
+      The API origin comes from `VITE_API_URL` at build time. Tested on the production build:
+      no violations. Two libraries were tripping it, and both were fixed without relaxing the
+      policy: pdf.js compiled WebAssembly image decoders (`useWasm: false`, text extraction
+      doesn't need them) and Zod probed `new Function` (`z.config({ jitless: true })`).
+- [x] `npm audit --omit=dev`: 0 vulnerabilities.
+- [x] GitHub Actions use minimal `permissions` (`contents: read`; deploy job adds only
+      `pages: write`, `id-token: write`).
+- [x] If the demo ever runs on Anthropic: a Console spend limit is set (user, Step 3). The demo
+      runs on Gemini.
 
 ---
 
@@ -1106,7 +1121,9 @@ Claude never edits it and only flags candidates (CLAUDE.md rule 7).
 - The 3–5 sentence summary length is enforced by the prompt, not by code (D-17).
 - Very long documents: only the first `MAX_CHUNKS × CHUNK_CHARS` characters (~600k) are analyzed.
   Multi-fragment analyses can take more than 30 s.
-- Scanned PDFs: only with the Gemini provider (if Step 8 is done); otherwise not supported.
+- Scanned PDFs (no text layer) are not supported: F-10 (COULD) was skipped at the plan's cut
+  line. The app says so clearly ("Ten PDF nie zawiera warstwy tekstowej…"). §8.11 describes how
+  it would work with Gemini reading the PDF directly.
 - Tables and multi-column layouts come out of pdf.js as flat text, so accuracy depends on layout.
 - Rate limiting is approximate (per Cloudflare location; KV is eventually consistent). `Origin`
   isn't authentication.
