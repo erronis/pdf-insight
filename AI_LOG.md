@@ -57,3 +57,5 @@ Started during planning; Claude Code appends draft entries during implementation
 ## What I verified myself
 
 - _(fill in per step: manual test results, timings, injection test, secret scans)_
+- Guardrails: `npm run check` (strict types, ESLint, tests) runs before every commit and caught
+  several AI mistakes before they reached the repo (e.g. invisible no-break spaces in a regex).

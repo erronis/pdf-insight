@@ -46,9 +46,11 @@ If PLAN.md or SPEC.md contradicts the brief, the brief wins. Point out the confl
    - no dependency outside the list in SPEC §4.3 without asking;
    - comments explain *why*, only where it isn't obvious;
    - after each step, offer a short walkthrough of the new code.
-7. **AI_LOG.md:** when the user corrects you, or you find a bug in code you wrote earlier,
-   append a short draft entry under "Where the AI was wrong" (what, how it was caught, the fix).
-   The user edits and curates it. Never invent entries.
+7. **AI_LOG.md:** "Where the AI was wrong" shows the *user's* judgement. Append a short draft
+   entry (what, how it was caught, the fix) only when the user corrects you or catches a problem
+   (e.g. in manual tests), or when a bug from an earlier step turns up later. Mistakes you catch
+   and fix yourself within the same step (lint, tests, typecheck) do not get an entry. The user
+   edits and curates it. Never invent entries.
 8. When a requirement or behaviour is ambiguous, ask. Don't guess.
 
 ## Hard rules (from the brief; some are disqualifiers)
