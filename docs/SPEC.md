@@ -1137,6 +1137,12 @@ Claude never edits it and only flags candidates (CLAUDE.md rule 7).
   `4.5.2016` (4 May) as US-style "5 April 2016". Runs vary because model output is not fully
   deterministic. Mitigation: prompt rule 11 now says numeric dates are day.month.year unless the
   document is clearly American; a model can still get it wrong.
+- Rarely, the model garbles Polish letters in one field ("mojibake"): in one Gemini 3.5
+  Flash-Lite run, `entities.people` held "űaneta Wiœniewska" while the summary, key points and
+  organizations in the same response spelled "Żaneta Wiśniewska" correctly. The input was clean
+  UTF-8 and the Worker passes strings through unchanged, so the model generated it. Zod can't
+  catch it (it's a valid string). Not reproduced since; likely a small-model effect. See §16
+  for possible fixes.
 
 ## 14. Risks and mitigations
 
@@ -1169,3 +1175,9 @@ Known ways to improve results that are deliberately **not** built yet: each cost
   costly (one more request per analysis, more on long documents). It could be a user setting
   ("Dokładniejsza analiza") or a Worker variable. The validation pipeline stays the same: the
   reviewed output is normalized and Zod-validated like any other.
+- **Entity grounding check (deterministic, no extra AI cost).** After validation, check that each
+  person and organization actually appears in the source text; a miss counts as a validation
+  error and triggers the existing single retry. Catches garbled ("mojibake") and invented names.
+  The match has to be loose, because Polish inflects names ("Marka Kowalczyka" for "Marek
+  Kowalczyk"): e.g. case-insensitive, comparing the first 4 letters of each word. Too strict a
+  match would cause needless retries, so it needs careful tests before it ships.

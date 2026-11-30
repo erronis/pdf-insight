@@ -239,6 +239,10 @@ Model IDs are configuration, never hard-coded in logic. Changing a model is one 
   "European Commission" and "Commission". Code removes only exact duplicates.
 - **Ambiguous numeric dates** (`4.5.2016`) are read day-first unless the document is clearly
   American. The model can still get one wrong.
+- **Rarely garbled Polish letters:** once, Gemini returned "űaneta Wiœniewska" in
+  `entities.people`, while the same response spelled "Żaneta Wiśniewska" correctly everywhere
+  else. The model generated it (the input and the Worker are clean UTF-8), and schema validation
+  can't catch it because it's still a valid string.
 - **The summary length** (3–5 sentences) is set by the prompt, not checked in code.
 - **Rate limiting is approximate:** it is counted per Cloudflare location, and the KV daily
   counter is eventually consistent.
@@ -252,6 +256,9 @@ Model IDs are configuration, never hard-coded in logic. Changing a model is one 
   merge near-duplicates, re-check each amount and date against the source text, and drop
   anything it can't find there. It's more accurate, but costs time and quota, so it would be an
   opt-in setting. Details in [`docs/SPEC.md` §16](docs/SPEC.md#16-future-improvements).
+- **An entity grounding check:** a code-only check that every person and organization appears in
+  the source text, with a retry if one doesn't. It would catch garbled or invented names at no
+  extra AI cost. The match must allow for Polish name inflection, so it needs careful testing.
 - **Scans (F-10):** send the PDF itself to Gemini, which can read page images. The design is in
   [`docs/SPEC.md` §8.11](docs/SPEC.md).
 
