@@ -1,13 +1,16 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import styles from './App.module.css';
+import { getHealth } from './api/client';
 import { Dropzone } from './components/Dropzone';
 import { ErrorView } from './components/ErrorView';
-import { ExtractionPreview } from './components/ExtractionPreview';
 import { PrivacyNotice } from './components/PrivacyNotice';
 import { ProgressView } from './components/ProgressView';
+import { ResultView } from './components/ResultView';
 import { useAnalysis } from './lib/useAnalysis';
 
 const REPO_URL = 'https://github.com/erronis/pdf-insight';
+
+const PROVIDER_LABELS = { gemini: 'Google Gemini', anthropic: 'Anthropic Claude' } as const;
 
 /** A file dropped outside the drop zone would make the browser open it and leave the app. */
 function usePreventFileDropOutsideZone() {
@@ -22,8 +25,23 @@ function usePreventFileDropOutsideZone() {
   }, []);
 }
 
+/** Which AI provider the Worker uses, for the privacy notice. null until known (or if offline). */
+function useProvider(): keyof typeof PROVIDER_LABELS | null {
+  const [provider, setProvider] = useState<keyof typeof PROVIDER_LABELS | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    getHealth(controller.signal)
+      .then((health) => setProvider(health.provider))
+      // The notice falls back to a generic label; the analysis itself reports real errors.
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+  return provider;
+}
+
 export function App() {
   const { state, analyze, retry, cancel, reset } = useAnalysis();
+  const provider = useProvider();
   usePreventFileDropOutsideZone();
 
   return (
@@ -37,7 +55,10 @@ export function App() {
         {state.status === 'idle' && (
           <>
             <Dropzone onFiles={(files) => void analyze(files)} />
-            <PrivacyNotice />
+            <PrivacyNotice
+              {...(provider !== null && { providerLabel: PROVIDER_LABELS[provider] })}
+              isGemini={provider === 'gemini'}
+            />
           </>
         )}
         {state.status === 'processing' && (
@@ -58,9 +79,7 @@ export function App() {
             onReset={reset}
           />
         )}
-        {state.status === 'extracted' && (
-          <ExtractionPreview result={state.result} onReset={reset} />
-        )}
+        {state.status === 'success' && <ResultView insight={state.insight} onReset={reset} />}
       </main>
 
       <footer className={styles.footer}>

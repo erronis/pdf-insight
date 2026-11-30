@@ -1,6 +1,7 @@
 // The reducer is pure, so the state machine can be tested without React.
 import { describe, expect, it } from 'vitest';
 import { AppError } from './errors';
+import type { Insight } from './schema';
 import { initialState, reducer, type State } from './useAnalysis';
 
 const processing: State = {
@@ -34,11 +35,12 @@ describe('analysis state machine', () => {
     ).toBe(initialState);
   });
 
-  it('EXTRACTED → shows the result', () => {
-    const result = { fileName: 'umowa.pdf', pages: 4, textChars: 900, preview: 'Umowa…' };
-    expect(reducer(processing, { type: 'EXTRACTED', result })).toEqual({
-      status: 'extracted',
-      result,
+  it('SUCCESS → shows the result', () => {
+    const insight = { summary: 'Umowa.' } as Insight; // the reducer only stores it
+    expect(reducer(processing, { type: 'SUCCESS', insight, source: 'analysis' })).toEqual({
+      status: 'success',
+      insight,
+      source: 'analysis',
     });
   });
 

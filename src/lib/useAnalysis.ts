@@ -1,19 +1,12 @@
 // The app's state machine (SPEC §8.2): one reducer for every screen, plus a hook that runs the
-// work. Step 4 stops after text extraction ("extracted"); Step 5 replaces that with the analysis.
+// analysis. Components only read `state` and call the hook's functions.
 import { useCallback, useEffect, useReducer, useRef } from 'react';
-import { AppError, isRetryable, toAppError } from './errors';
-import { extractPdfText, hasTextLayer } from './pdfText';
+import { analyzeDocument, type Phase } from '../api/analyzeDocument';
+import { isRetryable, toAppError, type AppError } from './errors';
+import type { Insight } from './schema';
 import { validateFile } from './validateFile';
 
-export type Phase = 'reading' | 'analyzing' | 'merging';
-
-/** Temporary Step 4 result: what we read from the PDF. */
-export interface ExtractionPreview {
-  fileName: string;
-  pages: number;
-  textChars: number;
-  preview: string;
-}
+export type { Phase };
 
 export type State =
   | { status: 'idle' }
@@ -25,13 +18,13 @@ export type State =
       total: number;
       startedAt: number;
     }
-  | { status: 'extracted'; result: ExtractionPreview }
+  | { status: 'success'; insight: Insight; source: 'analysis' | 'history' }
   | { status: 'error'; error: AppError; canRetry: boolean };
 
 export type Action =
   | { type: 'START'; fileName: string; startedAt: number }
   | { type: 'PROGRESS'; phase: Phase; current: number; total: number }
-  | { type: 'EXTRACTED'; result: ExtractionPreview }
+  | { type: 'SUCCESS'; insight: Insight; source: 'analysis' | 'history' }
   | { type: 'FAIL'; error: AppError }
   | { type: 'RESET' };
 
@@ -53,16 +46,14 @@ export function reducer(state: State, action: Action): State {
       // Late progress from a cancelled run must not bring the progress screen back.
       if (state.status !== 'processing') return state;
       return { ...state, phase: action.phase, current: action.current, total: action.total };
-    case 'EXTRACTED':
-      return { status: 'extracted', result: action.result };
+    case 'SUCCESS':
+      return { status: 'success', insight: action.insight, source: action.source };
     case 'FAIL':
       return { status: 'error', error: action.error, canRetry: isRetryable(action.error.code) };
     case 'RESET':
       return initialState;
   }
 }
-
-const PREVIEW_CHARS = 500;
 
 export function useAnalysis() {
   const [state, dispatch] = useReducer(reducer, initialState);
@@ -79,23 +70,12 @@ export function useAnalysis() {
     dispatch({ type: 'START', fileName: file.name, startedAt: Date.now() });
 
     try {
-      const extracted = await extractPdfText(file, {
+      const insight = await analyzeDocument(file, {
         signal: controller.signal,
-        onProgress: (current, total) => {
-          dispatch({ type: 'PROGRESS', phase: 'reading', current, total });
-        },
+        onProgress: (progress) => dispatch({ type: 'PROGRESS', ...progress }),
       });
-      if (!hasTextLayer(extracted)) throw new AppError('PDF_NO_TEXT');
       if (controller.signal.aborted) return;
-      dispatch({
-        type: 'EXTRACTED',
-        result: {
-          fileName: file.name,
-          pages: extracted.pages,
-          textChars: extracted.text.length,
-          preview: extracted.text.slice(0, PREVIEW_CHARS),
-        },
-      });
+      dispatch({ type: 'SUCCESS', insight, source: 'analysis' });
     } catch (error) {
       // Cancelled or replaced by a newer job: that job owns the screen now.
       if (controller.signal.aborted) return;
@@ -103,7 +83,7 @@ export function useAnalysis() {
     }
   }, []);
 
-  /** Validates the picked/dropped files, then starts the job. */
+  /** Validates the picked/dropped files, then starts the analysis. */
   const analyze = useCallback(
     async (files: FileList | File[]) => {
       const checked = await validateFile(files);
@@ -122,15 +102,14 @@ export function useAnalysis() {
     if (lastFileRef.current !== null) await run(lastFileRef.current);
   }, [run]);
 
+  /** Stops the running analysis and goes back to the start screen (no error shown). */
   const cancel = useCallback(() => {
     abortRef.current?.abort();
     dispatch({ type: 'RESET' });
   }, []);
 
-  const reset = useCallback(() => {
-    abortRef.current?.abort();
-    dispatch({ type: 'RESET' });
-  }, []);
+  /** "Analizuj kolejny plik" / "Wybierz inny plik". */
+  const reset = cancel;
 
   // Leaving the page (unmount) stops any running job.
   useEffect(() => () => abortRef.current?.abort(), []);
