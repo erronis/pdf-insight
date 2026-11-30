@@ -53,7 +53,8 @@ Rules:
     ("12 500,00 zł" -> 12500.00). currency is an ISO 4217 code ("zł" -> "PLN", "€" -> "EUR");
     null if the currency is not stated. context: a few words on what the amount is.
 11. dates: each meaningful date (deadlines, periods, signing, payment) in ISO 8601 with a short
-    context. No duplicates.
+    context. No duplicates. Numeric dates such as 4.5.2016 or 04/05/2016 are day.month.year
+    (4 May 2016) unless the document is clearly American.
 12. keywords: 3 to 10 topic keywords or short phrases.`;
 
 export const CHUNK_SYSTEM_PROMPT = `${FULL_SYSTEM_PROMPT}

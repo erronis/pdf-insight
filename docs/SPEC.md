@@ -23,6 +23,7 @@ Working rules are in `CLAUDE.md`. Original brief: `private/brief/Brief_Vibe_Code
 13. Known limitations (draft)
 14. Risks and mitigations
 15. Decision change log
+16. Future improvements
 
 ---
 
@@ -654,7 +655,8 @@ Rules:
     ("12 500,00 zł" → 12500.00). currency is an ISO 4217 code ("zł" → "PLN", "€" → "EUR");
     null if the currency is not stated. context: a few words on what the amount is.
 11. dates: each meaningful date (deadlines, periods, signing, payment) in ISO 8601 with a short
-    context. No duplicates.
+    context. No duplicates. Numeric dates such as 4.5.2016 or 04/05/2016 are day.month.year
+    (4 May 2016) unless the document is clearly American.
 12. keywords: 3 to 10 topic keywords or short phrases.
 ```
 
@@ -1087,7 +1089,8 @@ Plain Node ESM, no dependencies, output via `process.stdout.write`. Arguments:
 9. Testing: `npm test`, `npm run smoke`, the manual matrix.
 10. Security notes (summary of §9, including "Origin is not authentication").
 11. Known limitations (§13, updated with real measurements).
-12. AI usage → `AI_LOG.md`.
+12. Future improvements (§16): what we know how to improve, and why it isn't done yet.
+13. AI usage → `AI_LOG.md`.
 
 **AI_LOG.md** (English): tools used; how the work was organized (plan → step-by-step with
 Claude Code → manual tests per step); 3–5 key prompts verbatim, each with what it produced; a
@@ -1110,6 +1113,13 @@ Claude never edits it and only flags candidates (CLAUDE.md rule 7).
 - Gemini free tier: Google may use submitted content to improve its products. Users are warned.
 - History is per browser, in unencrypted `localStorage`.
 - One main language per document (ISO 639-1).
+- Long documents: lists merged from fragments can hold **near-duplicates** that plain code can't
+  recognize, e.g. "European Commission" and "Commission", or the same date twice with different
+  contexts (seen with T4). Exact duplicates are removed. See §16.
+- Ambiguous numeric dates can be misread: in one T4 run the model read the European header
+  `4.5.2016` (4 May) as US-style "5 April 2016". Runs vary because model output is not fully
+  deterministic. Mitigation: prompt rule 11 now says numeric dates are day.month.year unless the
+  document is clearly American; a model can still get it wrong.
 
 ## 14. Risks and mitigations
 
@@ -1129,3 +1139,16 @@ Claude never edits it and only flags candidates (CLAUDE.md rule 7).
 | Date | Change | Reason |
 |---|---|---|
 | 2026-11-30 | Initial spec | Planning session |
+
+## 16. Future improvements
+
+Known ways to improve results that are deliberately **not** built yet: each costs extra AI calls
+(time and quota), and the MVP already meets the brief.
+
+- **"Review output" mode (optional, off by default).** One extra LLM pass over the finished result
+  with its own prompt, to tidy it up: merge near-duplicate entities ("European Commission" /
+  "Commission"), collapse dates that differ only in context, re-check each amount and date against
+  the source text, and drop anything it can't find there. More accurate, but slower and more
+  costly (one more request per analysis, more on long documents). It could be a user setting
+  ("Dokładniejsza analiza") or a Worker variable. The validation pipeline stays the same: the
+  reviewed output is normalized and Zod-validated like any other.
