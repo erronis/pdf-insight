@@ -4,7 +4,8 @@
 
   --color-bg: #ffffff;
   --color-surface: #f4f6fa;
-  --color-border: #c9cfdb;
+  --color-border: #c9cfdb; /* decorative card borders only */
+  --color-border-strong: #7b8494; /* borders that mark a control: 3.5:1 or more (WCAG 1.4.11) */
   --color-text: #1a1a1a;
   --color-text-muted: #4b5563; /* 7.6:1 on white */
   --color-accent: #1d4ed8; /* 6.7:1 on white */
@@ -40,6 +41,7 @@
     --color-bg: #111318;
     --color-surface: #1c1f27;
     --color-border: #3a4150;
+    --color-border-strong: #7d8597;
     --color-text: #eceef3;
     --color-text-muted: #aab1bf; /* 8.4:1 on the dark background */
     --color-accent: #8fb0ff; /* 8.6:1 on the dark background */
