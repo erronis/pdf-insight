@@ -16,7 +16,17 @@ function phaseText(phase: Phase, current: number, total: number): string {
     return total > 0 ? `Odczytuję tekst… (strona ${current} z ${total})` : 'Odczytuję tekst…';
   }
   if (phase === 'merging') return 'Łączę wyniki…';
-  return total > 1 ? `Analizuję fragment ${current} z ${total}…` : 'Analizuję dokument…';
+  // Long documents: fragments run in parallel, so we count finished ones.
+  return total > 1
+    ? `Analizuję fragmenty dokumentu… (gotowe: ${current} z ${total})`
+    : 'Analizuję dokument…';
+}
+
+/** What screen readers hear: only phase changes, not every page or fragment. */
+function phaseAnnouncement(phase: Phase, total: number): string {
+  if (phase === 'reading') return 'Odczytuję tekst';
+  if (phase === 'merging') return 'Łączę wyniki';
+  return total > 1 ? `Analizuję ${total} fragmenty dokumentu` : 'Analizuję dokument';
 }
 
 /** Elapsed whole seconds since `startedAt`, updated every second. */
@@ -43,7 +53,7 @@ export function ProgressView(props: ProgressViewProps) {
       </div>
       {/* Screen readers hear phase changes, not every page or second. */}
       <p className="visually-hidden" aria-live="polite">
-        {props.phase === 'reading' ? 'Odczytuję tekst' : phaseText(props.phase, 0, 0)}
+        {phaseAnnouncement(props.phase, props.total)}
       </p>
       <p className={styles.elapsed}>Czas: {seconds} s</p>
       <button type="button" className="button button-secondary" onClick={props.onCancel}>

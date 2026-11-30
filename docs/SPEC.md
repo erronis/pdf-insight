@@ -859,8 +859,9 @@ the envelope, `analyzedAt` now, `durationMs` measured on the client from start t
 | `ORIGIN_NOT_ALLOWED`, `BAD_REQUEST`, `NOT_FOUND`, `METHOD_NOT_ALLOWED`, `CONFIG`, `INTERNAL` | Wystąpił nieoczekiwany błąd. Spróbuj ponownie. | yes |
 
 Other UI copy: dropzone "Przeciągnij plik PDF tutaj albo kliknij, aby wybrać" / "Tylko PDF, maks.
-10 MB"; phases "Odczytuję tekst… (strona {i} z {n})", "Analizuję dokument…", "Analizuję fragment
-{i} z {n}…", "Łączę wyniki…"; sections "Podsumowanie", "Najważniejsze punkty", "Organizacje",
+10 MB"; phases "Odczytuję tekst… (strona {i} z {n})", "Analizuję dokument…", "Analizuję fragmenty
+dokumentu… (gotowe: {done} z {n})" (fragments run in parallel, so finished ones are counted),
+"Łączę wyniki…"; sections "Podsumowanie", "Najważniejsze punkty", "Organizacje",
 "Osoby", "Kwoty", "Daty", "Słowa kluczowe"; error heading "Nie udało się przeanalizować pliku".
 
 ### 8.9 Long documents — chunking and merge (Step 6; `chunk.ts`, `merge.ts`)

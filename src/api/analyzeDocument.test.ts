@@ -80,17 +80,6 @@ describe('analyzeDocument', () => {
     expect(phases).toEqual(['reading', 'analyzing']);
   });
 
-  it('cuts very long text to CHUNK_CHARS and marks the result as truncated', async () => {
-    const long = 'a'.repeat(CHUNK_CHARS + 10);
-    extractMock.mockResolvedValue({ text: long, pages: 100, nonWhitespaceChars: long.length });
-    const fetchMock = workerAnswers(okResponse());
-
-    const insight = await run();
-
-    expect(String(sentBody(fetchMock).text)).toHaveLength(CHUNK_CHARS);
-    expect(insight.meta).toMatchObject({ truncated: true, textChars: CHUNK_CHARS });
-  });
-
   it('stops with PDF_NO_TEXT before calling the API when there is no text layer', async () => {
     extractMock.mockResolvedValue({ text: '', pages: 3, nonWhitespaceChars: 0 });
     const fetchMock = workerAnswers(okResponse());
@@ -99,5 +88,100 @@ describe('analyzeDocument', () => {
 
     expect((error as AppError).code).toBe('PDF_NO_TEXT');
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('analyzeDocument: long documents (F-08)', () => {
+  /** Three pages of 50 000 characters: more than CHUNK_CHARS, so two fragments. */
+  const LONG_TEXT = [1, 2, 3].map((n) => `--- Page ${n} ---\n${'x '.repeat(25_000)}`).join('\n\n');
+
+  /** A fake Worker: /api/analyze answers per fragment, /api/finalize writes the summary. */
+  function fakeWorker(options: { failChunk?: number } = {}) {
+    const calls: { path: string; body: Record<string, unknown> }[] = [];
+    vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
+      const path = new URL(url).pathname;
+      const body = JSON.parse(init.body as string) as Record<string, unknown>;
+      calls.push({ path, body });
+      if (path === '/api/finalize') {
+        const ai = validAiExtraction();
+        return Promise.resolve(
+          Response.json({
+            data: {
+              document: ai.document,
+              summary: 'Podsumowanie całości.',
+              keyPoints: ai.keyPoints,
+              keywords: ['całość'],
+            },
+            provider: 'gemini',
+            model: 'gemini-3.5-flash-lite',
+            attempts: 1,
+            durationMs: 1000,
+          }),
+        );
+      }
+      const index = (body.chunk as { index: number }).index;
+      if (index === options.failChunk) {
+        return Promise.resolve(
+          Response.json({ error: { code: 'AI_QUOTA', message: 'quota' } }, { status: 503 }),
+        );
+      }
+      const data = validAiExtraction();
+      data.entities.organizations = [`Organizacja ${index}`, 'Wspólna sp. z o.o.'];
+      return Promise.resolve(
+        Response.json({
+          data,
+          provider: 'gemini',
+          model: 'gemini-3.5-flash-lite',
+          attempts: 1,
+          durationMs: 1000,
+        }),
+      );
+    });
+    return calls;
+  }
+
+  it('analyzes fragments, then finalizes, and merges the lists', async () => {
+    extractMock.mockResolvedValue({ text: LONG_TEXT, pages: 3, nonWhitespaceChars: 75_000 });
+    const calls = fakeWorker();
+
+    const insight = await run();
+
+    expect(LONG_TEXT.length).toBeGreaterThan(CHUNK_CHARS);
+    const chunkCalls = calls.filter((c) => c.path === '/api/analyze');
+    expect(chunkCalls.map((c) => c.body.chunk)).toEqual([
+      { index: 1, count: 2 },
+      { index: 2, count: 2 },
+    ]);
+    expect(chunkCalls.every((c) => c.body.mode === 'chunk')).toBe(true);
+    expect(calls.at(-1)?.path).toBe('/api/finalize');
+
+    expect(insight.summary).toBe('Podsumowanie całości.');
+    expect(insight.keywords).toEqual(['całość']);
+    expect(insight.entities.organizations).toEqual([
+      'Organizacja 1',
+      'Wspólna sp. z o.o.',
+      'Organizacja 2',
+    ]);
+    expect(insight.meta).toMatchObject({ chunks: 2, truncated: false });
+  });
+
+  it('reports fragment progress and the merging phase', async () => {
+    extractMock.mockResolvedValue({ text: LONG_TEXT, pages: 3, nonWhitespaceChars: 75_000 });
+    fakeWorker();
+    const progress: string[] = [];
+
+    await run((p) => progress.push(`${p.phase} ${p.current}/${p.total}`));
+
+    expect(progress).toEqual(['analyzing 0/2', 'analyzing 1/2', 'analyzing 2/2', 'merging 0/1']);
+  });
+
+  it('fails the whole analysis with the error of a failed fragment', async () => {
+    extractMock.mockResolvedValue({ text: LONG_TEXT, pages: 3, nonWhitespaceChars: 75_000 });
+    const calls = fakeWorker({ failChunk: 2 });
+
+    const error: unknown = await run().catch((e: unknown) => e);
+
+    expect((error as AppError).code).toBe('AI_QUOTA');
+    expect(calls.some((c) => c.path === '/api/finalize')).toBe(false);
   });
 });
