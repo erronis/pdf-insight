@@ -12,6 +12,9 @@
   --color-accent-soft: #e0e8fd;
   --color-error: #b91c1c; /* 6.5:1 on white */
   --color-error-soft: #fdecec;
+  --color-warning: #ea580c; /* orange border (non-text, needs 3:1: 3.3:1) */
+  --color-warning-text: #9a3412; /* 6.7:1 on the warning background */
+  --color-warning-soft: #fff4e6;
   --color-focus: #1d4ed8;
 
   --space-1: 0.25rem;
@@ -44,6 +47,9 @@
     --color-accent-soft: #1f2a46;
     --color-error: #ff9b9b;
     --color-error-soft: #3a1d1f;
+    --color-warning: #fb923c;
+    --color-warning-text: #fdba74; /* 9.2:1 on the dark warning background */
+    --color-warning-soft: #33200f;
     --color-focus: #8fb0ff;
   }
 }
