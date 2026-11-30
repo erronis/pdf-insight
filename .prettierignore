@@ -1,0 +1,7 @@
+dist
+.wrangler
+private
+worker/worker-configuration.d.ts
+package-lock.json
+# Hand-written docs: Prettier would re-pad every Markdown table.
+*.md
