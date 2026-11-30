@@ -10,6 +10,7 @@
     "dev": "vite",
     "dev:api": "wrangler dev --config worker/wrangler.jsonc",
     "deploy:api": "wrangler deploy --config worker/wrangler.jsonc",
+    "deploy:api:anthropic": "wrangler deploy --config worker/wrangler.jsonc --var LLM_PROVIDER:anthropic",
     "cf-typegen": "wrangler types --config worker/wrangler.jsonc --strict-vars=false --include-env=false worker/worker-configuration.d.ts",
     "smoke": "node scripts/smoke-api.mjs",
     "build": "tsc -b && vite build",

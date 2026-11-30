@@ -1125,7 +1125,7 @@ Claude never edits it and only flags candidates (CLAUDE.md rule 7).
 
 | Risk | Mitigation |
 |---|---|
-| Free quota runs out while reviewers test | Per-IP limit, model fallback list, daily cap with a clear message. As a last resort the user may switch `LLM_PROVIDER=anthropic` (with a spend limit) by redeploying only the Worker |
+| Free quota runs out while reviewers test | Per-IP limit, model fallback list, daily cap with a clear message. As a last resort: `npm run deploy:api:anthropic` (paid, with a Console spend limit) redeploys only the Worker with `LLM_PROVIDER=anthropic`; no commit, no frontend rebuild. `npm run deploy:api` switches back |
 | A Gemini model is renamed or retired within 14 days | Model IDs are vars. Change `GEMINI_MODELS` and run `npm run deploy:api`; no frontend rebuild |
 | pdf.js worker path breaks on Pages | `?url` import; test on the deployed site in Step 4, not only locally |
 | Over 30 s | Lowest thinking/effort, Flash-Lite first, measure in Step 3, tune `CHUNK_CHARS` |

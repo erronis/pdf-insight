@@ -117,7 +117,8 @@ private/          gitignored as a whole: brief/, test-pdfs/ (+ generator), the u
 | `npm run dev:api` | Worker locally via `wrangler dev` (http://localhost:8787), reads `.dev.vars` |
 | `npm run check` | lint + format:check + typecheck + test + build. **Run before every "step done".** |
 | `npm test` | Vitest, run once |
-| `npm run deploy:api` | Deploy the Worker |
+| `npm run deploy:api` | Deploy the Worker (provider from `wrangler.jsonc`: Gemini) |
+| `npm run deploy:api:anthropic` | Emergency switch: same deploy, but `LLM_PROVIDER=anthropic`. Back with `npm run deploy:api` |
 | `npm run smoke -- --url <api>` | Manual API smoke test (SPEC §11.3) |
 
 ## Coding conventions
