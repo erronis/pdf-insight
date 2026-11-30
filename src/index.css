@@ -1,0 +1,39 @@
+/* Global styles and design tokens. Component styles live in *.module.css files. */
+:root {
+  --color-bg: #ffffff;
+  --color-text: #1a1a1a;
+  --color-text-muted: #4b5563; /* 7.6:1 on white, passes AA */
+  --color-accent: #1d4ed8;
+  --color-focus: #1d4ed8;
+
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --space-6: 2rem;
+
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 360px;
+}
+
+/* Visible keyboard focus everywhere (accessibility requirement). */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
