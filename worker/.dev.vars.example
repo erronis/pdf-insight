@@ -1,0 +1,8 @@
+# Copy to worker/.dev.vars (gitignored) for `npm run dev:api`. Placeholders only in this file.
+# Values here override the "vars" in wrangler.jsonc during local development.
+LLM_PROVIDER=anthropic
+ANTHROPIC_API_KEY=replace-me
+ANTHROPIC_MODEL=claude-haiku-5-5
+GEMINI_API_KEY=replace-me-at-step-5b
+GEMINI_MODELS=replace-with-model-id-1,replace-with-model-id-2
+ALLOWED_ORIGINS=http://localhost:5173
