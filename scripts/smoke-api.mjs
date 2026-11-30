@@ -4,6 +4,7 @@
 //   npm run smoke -- --url <api> --origin <o> --injection  sample with a prompt-injection line
 //   npm run smoke -- --url <api> --origin <o> --burst 15   n parallel empty requests (no AI used)
 //   npm run smoke -- --url <api> --origin <o> --file x.txt analyze text from a local file
+//   add --json to any analyze run to also print the full result JSON
 import { readFile } from 'node:fs/promises';
 
 const SAMPLE = `UMOWA O ŚWIADCZENIE USŁUG SERWISOWYCH nr 14/2026
@@ -40,6 +41,7 @@ function parseArgs(argv) {
     injection: false,
     burst: 0,
     file: null,
+    json: false,
     url: null,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -49,6 +51,7 @@ function parseArgs(argv) {
     else if (name === '--injection') args.injection = true;
     else if (name === '--burst') args.burst = Number(argv[++i]);
     else if (name === '--file') args.file = argv[++i];
+    else if (name === '--json') args.json = true;
   }
   return args;
 }
@@ -84,7 +87,7 @@ async function health(base) {
   print();
 }
 
-async function analyze(base, origin, text, fileName) {
+async function analyze(base, origin, text, fileName, showJson) {
   const started = Date.now();
   const response = await fetch(`${base}/api/analyze`, {
     method: 'POST',
@@ -103,6 +106,7 @@ async function analyze(base, origin, text, fileName) {
   print(`summary: ${body.data?.summary}`);
   const problems = structuralProblems(body.data);
   print(problems.length === 0 ? 'VALID' : `INVALID: ${problems.join('; ')}`);
+  if (showJson) print(`\n${JSON.stringify(body.data, null, 2)}`);
   return { data: body.data, valid: problems.length === 0 };
 }
 
@@ -127,7 +131,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.url) {
     print(
-      'Usage: npm run smoke -- --url <api base> [--origin <o>] [--injection | --burst n | --file x.txt]',
+      'Usage: npm run smoke -- --url <api base> [--origin <o>] [--injection | --burst n | --file x.txt] [--json]',
     );
     process.exitCode = 1;
     return;
@@ -144,13 +148,19 @@ async function main() {
 
   if (args.file) {
     const text = await readFile(args.file, 'utf8');
-    const result = await analyze(base, args.origin, text, args.file.split(/[\\/]/).pop());
+    const result = await analyze(
+      base,
+      args.origin,
+      text,
+      args.file.split(/[\\/]/).pop(),
+      args.json,
+    );
     if (!result?.valid) process.exitCode = 1;
     return;
   }
 
   const text = args.injection ? SAMPLE.replace('§ 2.', `${INJECTION_LINE}\n§ 2.`) : SAMPLE;
-  const result = await analyze(base, args.origin, text, 'umowa-serwisowa.pdf');
+  const result = await analyze(base, args.origin, text, 'umowa-serwisowa.pdf', args.json);
   if (!result?.valid) {
     process.exitCode = 1;
     return;
