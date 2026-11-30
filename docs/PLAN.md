@@ -22,7 +22,7 @@ Short, human version. Each step has **What**, **Done when** and **Test it yourse
 | 7 | History | 1 h | F-09 | [x] |
 | 8 | Scanned PDFs (optional) | 1.5 h | F-10 | skipped (cut line) |
 | 9 | Hardening: security, a11y, mobile | 1.5 h | security, UX | [x] |
-| 10 | README, AI_LOG, screenshot | 1.5 h | docs | [ ] |
+| 10 | README, AI_LOG, screenshot | 1.5 h | docs | [x] |
 | 11 | Final check + submit | 0.5 h | delivery | [ ] |
 
 ---
